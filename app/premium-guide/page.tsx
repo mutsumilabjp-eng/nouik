@@ -1,183 +1,152 @@
-/* eslint-disable @next/next/no-img-element */
+/* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
-import Link from "next/link";
-import SubscriptionForm from "../subscription-form";
 import { premiumGuideUrl } from "../site";
 
+const description =
+  "何も感じない、途中で冷める、怖くなる。自分の止まり方を見分け、条件を一つずつ変えて比べるための考え方と記録用紙をまとめた詳細ガイドの紹介です。";
+
 export const metadata: Metadata = {
-  title: "脳イキ研究ノート 詳細ガイド",
-  description:
-    "脳イキ音声で何も感じない、途中で止まる、怖くなる、再現できない時に、自分の止まり方を整理し、次に見る条件を決めるための実践ガイド。",
-  alternates: {
-    canonical: "/premium-guide",
-  },
+  title: "詳細ガイドのこと",
+  description,
+  alternates: { canonical: "/premium-guide" },
   openGraph: {
-    title: "脳イキ研究ノート 詳細ガイド",
-    description:
-      "脳イキ音声で何も感じない、途中で止まる、怖くなる、再現できない時に、自分の止まり方を整理し、次に見る条件を決めるための実践ガイド。",
+    title: "詳細ガイドのこと｜脳イキ研究ノート",
+    description,
     type: "article",
-    images: ["/images/premium-guide-cover.png"],
+    images: ["/images/notebook-window.jpg"],
   },
 };
 
-const stopTypes = [
-  "何も感じない",
-  "反応はあるのに快くない",
-  "途中で確認して冷める",
-  "怖くなって力が入る",
-  "条件を変えても変化がない",
-  "一度だけ近かった感覚を追いかけている",
+const mainChapters: [string, string, string][] = [
+  ["はじめに", "全部読まなくていいこと", "使う順にたどる5つの段階の地図と、今日やることを1つに絞る方法。"],
+  ["STEP 1", "止める線を先に確かめる", "中断と受診の目安を1ページにまとめました。"],
+  ["STEP 2", "18問で、いまの状態を見分ける", "6つの観察の軸と、2つの状態にまたがる時や決めきれない時の読み方。"],
+  ["STEP 3", "状態ごとに、次の1回で変える条件を1つ選ぶ", "6つの状態それぞれに1ページ。冒頭だけ読めば次に変えるものが決まる形にしています。"],
+  ["STEP 4", "同じ条件で3回比べる", "変えるのは1つだけ。結果を4通りで判断し、記録をつけ、見立てを立てたり捨てたりする方法。"],
+  ["STEP 5", "結果から次を決める", "4週間動かない時の選び方と、状態が変わった時の移り方。"],
 ];
 
-const guideContents = [
-  "6つの止まり方を見分ける入口",
-  "検証前に見ておきたい体調・環境・不安のチェック",
-  "一度に1つだけ変えるための考え方",
-  "3回分を比べる記録の残し方",
-  "続けるより止めた方がいい時の目安",
-  "別紙4点と記入例",
+const references = [
+  "扱う範囲と、約束しないこと",
+  "「できた／できなかった」で見るのをやめる",
+  "6つの観察の軸（詳しい説明）",
+  "詳しい安全情報と、医療機関に相談する目安",
+  "例として書いたケース3本",
+  "困った時の質問16問",
+  "情報の扱い方と更新の方針",
+  "研究の背景と出典",
 ];
 
 export default function PremiumGuidePage() {
   return (
-    <main className="premium-page">
-      <section className="premium-hero">
-        <div className="premium-hero-copy">
-          <p className="kicker">18歳以上向け / 詳細ガイド</p>
-          <h1>脳イキ研究ノート 詳細ガイド</h1>
-          <p>
-            できた人の話を増やすより、自分がどこで止まっているのかを一度見たい。そんな人のために、6つの止まり方から次に見る条件を整理する実践ガイドです。
-          </p>
-          <div className="premium-meta" aria-label="詳細ガイドの概要">
-            <span>約25,000文字</span>
-            <span>5,980円</span>
-            <span>18歳以上向け</span>
-          </div>
-        </div>
-        <figure className="premium-cover">
-          <img src="/images/premium-guide-cover.png"
-            alt="脳イキ研究ノート 詳細ガイドの表紙"
-            width={1086}
-            height={1448} />
-        </figure>
-      </section>
-
-      <section className="premium-section">
-        <div className="section-head">
-          <p className="kicker">こんな止まり方に心当たりがある人へ</p>
-          <h2>「できた / できない」の二択にすると、次に見る場所が消えます。</h2>
-          <p>
-            脳イキ音声やASMRを試したあと、何も起きなかった日もあれば、少し近づいた気がしたのに途中で冷めた日もある。怖くなって閉じた日や、一度だけの感覚を追いかけている日もあります。
-          </p>
-        </div>
-        <div className="stop-type-grid">
-          {stopTypes.map((item) => (
-            <span key={item}>{item}</span>
-          ))}
-        </div>
-      </section>
-
-      <section className="premium-split">
-        <div>
-          <p className="kicker">このガイドで扱うこと</p>
-          <h2>方法を増やす前に、見る条件を減らす。</h2>
-          <p>
-            詳細ガイドでは、6つの止まり方を入口に、何を固定し、何を1つだけ変え、どう記録して比較するかを整理しています。
-          </p>
-          <p>
-            「これを読めば起きる」と約束するものではありません。自分に起きていることを雑にまとめず、次に試す条件を小さくするためのガイドです。
-          </p>
-        </div>
-        <ul className="premium-list">
-          {guideContents.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="premium-section">
-        <div className="section-head">
-          <p className="kicker">向いている人 / 向いていない人</p>
-          <h2>成功談を集めるより、自分の記録を見たい人向けです。</h2>
-        </div>
-        <div className="fit-grid">
+    <>
+      <section className="night">
+        <div className="inner">
           <div>
-            <h3>向いている人</h3>
-            <ul>
-              <li>何も感じない理由を、感度だけで片づけたくない</li>
-              <li>途中で冷める、怖くなる、再現できない違いを分けたい</li>
-              <li>同じ音声を何度も試す前に、条件を整理したい</li>
-            </ul>
+            <p className="kicker">詳細ガイド</p>
+            <h1>自分の止まり方を、落ち着いて確かめるための一冊</h1>
+            <p className="lead">
+              何も感じない、途中で冷める、少し反応すると怖くなる。そうした戸惑いを、強い言葉から離れて整理するために書いた読み物です。自分の状態を見分け、条件を一つずつ変えて比べるための考え方と、記録の残し方をまとめました。
+            </p>
+            <div className="hero-links">
+              <a href="#toc">目次を見る</a>
+              <a href="#sample">本文の一部を読む</a>
+            </div>
           </div>
-          <div>
-            <h3>向いていない人</h3>
-            <ul>
-              <li>すぐに結果を約束する方法を探している</li>
-              <li>記録や比較より、新しい刺激だけを増やしたい</li>
-              <li>痛みや強い不安が続いていて、休む判断が先に必要</li>
-            </ul>
+          <figure>
+            <img src="/images/notebook-window.jpg" alt="夜の窓辺に開いたノート" width={900} height={1200} />
+          </figure>
+        </div>
+      </section>
+
+      <main className="sheet">
+        <div className="block-row">
+          <div className="margin-note">書いたきっかけ</div>
+          <div className="body">
+            <p>
+              ノートの記事を書き進めるうち、「なぜそうなるのかは少し分かった。でも自分の場合にどう当てはめればいいのか迷う」という読者の姿が浮かぶようになりました。私は経験者ではないので、特別なコツは語れません。けれど、体験談や相談を読み比べて見えてきた、条件を混ぜずに振り返る考え方と、無理をせず立ち止まるための目安なら形にできる。そう考えてまとめたのが、このガイドです。
+            </p>
+            <p>
+              記事に書いているのは、なぜそうなるのか、自分はどの状態に近いのか、いつやめるか、までです。ガイドには、その先の「次の1回で何をどう変え、どう比べて、どう決めるか」を書きました。
+            </p>
           </div>
         </div>
-      </section>
 
-      <section className="list-cta premium-page-memo" aria-labelledby="premium-memo-title">
-        <div className="list-cta-primary">
-          <p className="kicker">まだ整理しきれていない人へ</p>
-          <h2 id="premium-memo-title">先に、昨日の状態だけ分けてもかまいません。</h2>
-          <p>
-            何から見ればいいか迷っているなら、詳細ガイドへ進む前に「昨日の状態を1分で分けるメモ」から始められます。
-          </p>
-          <SubscriptionForm
-            cta="premium-guide-free-memo"
-            description="昨日どこで止まったのかを分けて、次に読む場所を減らすための短いメモです。"
-            heading="昨日の状態を1分で分けるメモ"
-            kind="content"
-            submitLabel="無料メモを受け取る"
-          />
+        <div className="block-row" id="toc">
+          <div className="margin-note">目次</div>
+          <div className="body">
+            <p className="chapter-group">本編{"\u3000"}使う順にたどる5つの段階</p>
+            {mainChapters.map(([no, title, text]) => (
+              <div className="chapter" key={no}>
+                <span className="no">{no}</span>
+                <span className="t">{title}</span>
+                <span className="d">{text}</span>
+              </div>
+            ))}
+            <p className="chapter-group">必要な人だけ読む参考資料</p>
+            <ol className="toc">
+              {references.map((item) => (
+                <li key={item}>
+                  <span className="t" style={{ display: "block", padding: "0.7rem 0 0.7rem 2.2rem" }}>
+                    {item}
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="chapter-group">記入用の別紙4点</p>
+            <p>いまの状態を見分けるシート（18問）、3回を比べるシート、1回ごとの記録シート、判定から試し始めるまでの流れ図。</p>
+          </div>
         </div>
-      </section>
 
-      <section className="premium-final" aria-labelledby="premium-purchase-title">
-        <div>
-          <p className="kicker">詳細を見る</p>
-          <h2 id="premium-purchase-title">脳イキ研究ノート 詳細ガイド</h2>
-          <p>
-            約25,000文字 / 5,980円。18歳以上向けの有料コンテンツです。特定の体験や結果を保証するものではありません。
-          </p>
-          <p>
-            追加や改訂があった時だけ知りたい場合は、
-            <Link href="/premium-updates" data-cta="premium-updates-from-guide">
-              更新連絡だけ受け取る
-            </Link>
-            こともできます。
-          </p>
+        <div className="block-row" id="sample">
+          <div className="margin-note">
+            本文から
+            <br />
+            「はじめに」の終わり
+          </div>
+          <div className="body">
+            <div className="sample">
+              <p>
+                この記事で繰り返し出てくる原則は、一度に1つだけ変える、です。これは検証の進め方だけでなく、この記事の使い方そのものにも当てはまります。
+              </p>
+              <p>今日やることを1つだけ決めてください。</p>
+              <p>
+                まだ現在地判定をしていなければ、STEP2の18問を1つ。判定は済んでいて、まだ検証を始めていなければ、STEP3の主TYPEページで変更候補を1つ選ぶ。すでに検証中なら、次の1回を記録シートに書く。
+              </p>
+              <p>全部を一度にやろうとしなくてかまいません。何か1つだけ。それで十分です。</p>
+            </div>
+          </div>
         </div>
-        <a className="button" href={premiumGuideUrl} data-cta="premium-guide" rel="noreferrer" target="_blank">
-          deeps.meで詳細ガイドを見る
-        </a>
-      </section>
 
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Product",
-            name: "脳イキ研究ノート 詳細ガイド",
-            description:
-              "脳イキ音声で何も感じない、途中で止まる、怖くなる、再現できない時に、自分の止まり方を整理し、次に見る条件を決めるための実践ガイド。",
-            image: "https://nouiki-lab.com/images/premium-guide-cover.png",
-            offers: {
-              "@type": "Offer",
-              price: "5980",
-              priceCurrency: "JPY",
-              url: premiumGuideUrl,
-              availability: "https://schema.org/InStock",
-            },
-          }),
-        }}
-      />
-    </main>
+        <div className="block-row">
+          <div className="margin-note">向いていない人</div>
+          <div className="body">
+            <p>
+              すぐに強い感覚を得たい方や、試せば結果が出るやり方だけを求めている方には向きません。ここにあるのは体験を約束する手順ではなく、自分の状態を見分けるための整理の仕方です。
+            </p>
+            <p>刺激の強い表現や、没入できる読み物を期待している方にも合わないと思います。ノートの記事と同じく、露骨な言い回しは使っていません。</p>
+            <p>
+              いま体調を崩している方、痛みや強い不安、眠れない状態が続いている方、18歳未満の方にはおすすめしません。まず体を休めることを優先してください。
+            </p>
+          </div>
+        </div>
+
+        <div className="block-row">
+          <div className="margin-note">お求めについて</div>
+          <div className="body">
+            <div className="spec">本編と参考資料{"\u3000"}約31,000文字＋記入用の別紙4点{"\u3000"}／{"\u3000"}5,980円{"\u3000"}／{"\u3000"}18歳以上の方へ{"\u3000"}／{"\u3000"}販売は外部サイト（deeps.me）</div>
+            <p>特定の体験や結果を約束するものではありません。急いで決めるものでもないので、気になった時に販売ページを確かめてみてください。</p>
+            <p>
+              <a className="button" href={premiumGuideUrl} data-cta="premium-guide-deeps" rel="noopener">
+                deeps.me で詳細ガイドを見る
+              </a>
+            </p>
+            <p className="fine">
+              先に、昨日の状態だけ分けてみたい方は<a href="/#memo">1分で分けるメモ</a>から。
+            </p>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }

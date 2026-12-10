@@ -81,7 +81,7 @@ export default function SubscriptionForm({ cta, description, heading, kind, subm
         </button>
       </div>
       <p className={`subscription-status subscription-status-${status}`} role="status">
-        {message || "18歳以上向け。いつでも解除できます。"}
+        {message || "18歳以上の方に限ります。いつでも解除できます。"}
       </p>
     </form>
   );

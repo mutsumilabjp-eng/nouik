@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { rawArticles } from "./content-data";
 import { seoArticleOverrides } from "./seo-overrides";
+import { rewrites202612 } from "./rewrites-2026-12";
 import SubscriptionForm from "./subscription-form";
 
 export type Article = {
@@ -38,22 +39,7 @@ const categoryMap: Record<string, (typeof categoryOrder)[number]> = {
   F09: "安全性",
 };
 
-const cardLabels: Record<string, string> = {
-  F01: "言葉の意味が気になる",
-  F02: "本当か疑っている",
-  F04: "嘘っぽく見えている",
-  F05: "音声で何も感じない",
-  F06: "途中で別のことを考える",
-  F07: "怖くなって力が入る",
-  F08: "いい所で止まる",
-  F09: "不安が残っている",
-  F10: "6つの状態を一覧で見る",
-  F11: "反応はあるのに快くない",
-  F12: "一度だけで戻れない",
-  F13: "できない理由を整理する",
-};
 
-const listCtaArticleIds = new Set(["F05", "F06", "F07", "F08", "F10", "F11", "F12", "F13"]);
 
 function parseFrontMatter(raw: string, file: string) {
   const match = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -77,7 +63,7 @@ export function getArticles(): Article[] {
   return rawArticles.map(([file, raw]) => {
     const { meta, body } = parseFrontMatter(raw, file);
     const f_id = String(meta.f_id);
-    const override = seoArticleOverrides[f_id] ?? {};
+    const override = { ...(seoArticleOverrides[f_id] ?? {}), ...(rewrites202612[f_id] ?? {}) };
     return {
       f_id,
       title: override.title ?? String(meta.title),
@@ -116,90 +102,73 @@ export function articleUrl(article: Article) {
   return `/articles/${article.slug}`;
 }
 
-export function articleCard(article: Article): ReactNode {
+export const typeDescriptions: Record<string, [string, string]> = {
+  F05: ["何も感じない", "最後まで聞いても変化がないまま終わる。自分の感覚が鈍いのかと気になり始める。"],
+  F11: ["反応はあるのに、気持ちよくない", "ぞわぞわしたり耳がむずがゆくなったりするのに、心地よさにはつながらない。"],
+  F08: ["いい所で冷める", "少し近づいた気がした瞬間、ふっと現実に引き戻される。毎回あと一歩で切れる。"],
+  F06: ["明日の予定が浮かぶ", "目を閉じているのに、仕事や家の用事が次々に出てきて頭が静かにならない。"],
+  F07: ["怖くなって力が入る", "体が反応しかけると、知らない感覚への戸惑いで肩に力が入る。"],
+  F12: ["一度だけで、戻らない", "前に一度だけ強い感覚があった。同じ音声を聞き直しても、あの時に戻れない。"],
+  F01: ["脳イキとは何か", "体に触れず、音声などで起きると語られる感覚。言葉の使われ方から整理します。"],
+  F02: ["脳イキは本当にあるのか", "体験談で語られる話と、ASMRの研究で観察されている変化の境目をたどります。"],
+  F04: ["嘘っぽく見える話の読み方", "誇張された表現や極端な体験談に違和感を覚える理由を、読み手の側からほどきます。"],
+  F13: ["「できない」を6つに分ける", "何も感じない、冷める、怖い。ひとまとめにせず、どこで止まったかから見直します。"],
+  F10: ["6つの止まり方の一覧", "それぞれの状態を短く並べました。自分に近いものが分からない時に。"],
+  F09: ["やめどきと、相談の目安", "頭痛や動悸、眠れない状態が続く時に。続けずに止める目安をまとめています。"],
+};
+
+export const typeOrder = ["F05", "F11", "F08", "F06", "F07", "F12"];
+
+export function tocList(ids: string[]): ReactNode {
+  const articles = getArticles();
   return (
-    <a className="article-card" href={articleUrl(article)} key={article.f_id}>
-      <span>{cardLabels[article.f_id] ?? article.group}</span>
-      <h3>{article.title}</h3>
-      <p>{article.meta_description}</p>
-    </a>
+    <ol className="toc">
+      {ids.map((id) => {
+        const article = articles.find((item) => item.f_id === id);
+        if (!article) return null;
+        const [label, description] = typeDescriptions[id] ?? [article.title, article.meta_description];
+        return (
+          <li key={id}>
+            <a href={articleUrl(article)}>
+              <span className="t">{label}</span>
+              <span className="d">{description}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
-export function shouldShowListCta(article: Article) {
-  return listCtaArticleIds.has(article.f_id);
-}
-
-export function listAcquisitionCta(source: "top" | "article" = "top") {
-  const freeMemoCta = source === "top" ? "top-free-memo" : "article-free-memo";
+export function memoBox(source: "top" | "article" = "top") {
   return (
-    <section className={`list-cta list-cta-${source}`} aria-labelledby={`list-cta-title-${source}`}>
-      <div className="list-cta-primary">
-        <p className="kicker">昨日の状態を1分で分けるメモ</p>
-        <h2 id={`list-cta-title-${source}`}>まだ「自分がどこで止まっているか」が分からない人へ</h2>
-        <p>できた人の方法を、もうひとつ増やす前に。</p>
-        <p>まず、昨日の自分がどこで止まっていたのかを1分で分けてみてください。</p>
-        <ul>
-          <li>何も感じなかったのか。</li>
-          <li>少し来たけれど消えたのか。</li>
-          <li>怖くなって止めたのか。</li>
-          <li>確認する頭が勝ったのか。</li>
-          <li>前にあった感覚を探しているのか。</li>
-          <li>そもそも何を目印にすればいいか分からないのか。</li>
-        </ul>
-        <p>
-          最初に届くのは、「昨日の状態を1分で分けるメモ」です。成功談を増やすためではなく、次に見る場所を減らすための短いメモです。
-        </p>
-        <SubscriptionForm
-          cta={freeMemoCta}
-          description="昨日どこで止まったのかを分けて、次に読む場所を減らすための短いメモです。"
-          heading="昨日の状態を1分で分けるメモ"
-          kind="content"
-          submitLabel="無料メモを受け取る"
-        />
-      </div>
-
-      <div className="list-cta-secondary">
-        <p className="kicker">すでに自分の止まり方が見えている人へ</p>
-        <h3>「自分はたぶんここで止まっている」</h3>
-        <p>
-          そこまでは整理できていて、次に何を見るか、何を1つだけ変えるか、どう記録して比較するかまで進みたい場合は、詳細ガイドがあります。
-        </p>
-        <a className="secondary-link" href="/premium-guide" data-cta="premium-guide">
-          詳細ガイドを見る
-        </a>
-        <p className="microcopy">約25,000文字 / 5,980円 / 18歳以上向け</p>
-        <p className="microcopy">特定の体験や結果を保証するものではありません。</p>
-      </div>
-    </section>
-  );
-}
-
-export function guideCta() {
-  return (
-    <section className="guide-cta" aria-labelledby="guide-title">
-      <div>
-        <p className="kicker">聞いたあとで残すこと</p>
-        <h2 id="guide-title">「何もなかった」で終わらせないメモ</h2>
-        <p>音量、姿勢、怖くなった瞬間、冷めた一言。覚えているうちに少しだけ残すと、次に読む記事を選びやすくなります。</p>
-      </div>
-      <a className="button" href="/guide">
-        メモの残し方を見る
-      </a>
-    </section>
+    <div className="memo" id="memo">
+      <h2>昨日の状態を、1分で分けるメモ</h2>
+      <p>6つの止まり方から、昨日の自分に近いものを選ぶだけの1枚です。メールで届きます。費用はかからず、いつでも解除できます。</p>
+      <SubscriptionForm
+        cta={source === "top" ? "top-free-memo" : "article-free-memo"}
+        description="昨日どこで止まったのかを分けるための短いメモです。"
+        heading="昨日の状態を1分で分けるメモ"
+        kind="content"
+        submitLabel="メモを受け取る"
+      />
+      <p className="fine">
+        登録の前に<a href="/privacy">個人情報の扱い</a>をご確認ください。
+      </p>
+    </div>
   );
 }
 
 function inlineNodes(text: string, idToUrl: Record<string, string>): ReactNode[] {
   const parts: ReactNode[] = [];
-  const regex = /\[([^\]]+)\]\((F\d+)\)/g;
+  const regex = /\[([^\]]+)\]\((F\d+|GUIDE|MEMO)\)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
   while ((match = regex.exec(text))) {
     if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
     parts.push(
-      <a href={idToUrl[match[2]] || "#"} key={`${match[2]}-${match.index}`}>
+      <a href={match[2] === "GUIDE" ? "/premium-guide" : match[2] === "MEMO" ? "#memo" : idToUrl[match[2]] || "#"} key={`${match[2]}-${match.index}`}>
         {match[1]}
       </a>,
     );

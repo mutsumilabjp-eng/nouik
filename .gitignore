@@ -8,3 +8,4 @@ pages-dist/
 *.log
 .env
 .env.*
+tsconfig.tsbuildinfo

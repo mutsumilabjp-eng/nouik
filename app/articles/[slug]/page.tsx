@@ -1,16 +1,7 @@
-/* eslint-disable @next/next/no-html-link-for-pages */
+/* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  articleCard,
-  articleUrl,
-  getArticleBySlug,
-  getArticles,
-  guideCta,
-  listAcquisitionCta,
-  markdownToNodes,
-  shouldShowListCta,
-} from "../../site";
+import { articleUrl, getArticleBySlug, getArticles, markdownToNodes, memoBox, tocList } from "../../site";
 
 type Params = {
   params: Promise<{ slug: string }>;
@@ -41,13 +32,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       type: "article",
       url: canonical,
       siteName: "脳イキ研究ノート",
-      images: ["/images/hero-desk.jpg"],
+      images: ["/images/night-room.jpg"],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description: article.meta_description,
-      images: ["/images/hero-desk.jpg"],
+      images: ["/images/night-room.jpg"],
     },
   };
 }
@@ -59,7 +50,7 @@ export default async function ArticlePage({ params }: Params) {
 
   const articles = getArticles();
   const idToUrl = Object.fromEntries(articles.map((item) => [item.f_id, articleUrl(item)]));
-  const related = article.internal_links.map((id) => articles.find((item) => item.f_id === id)).filter(Boolean);
+  const related = article.internal_links.filter((id) => id !== article.f_id && articles.some((item) => item.f_id === id)).slice(0, 3);
   const body = article.body.replace(/^# .*\n+/, "").trim();
   const canonicalPath = articleUrl(article);
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
@@ -111,46 +102,40 @@ export default async function ArticlePage({ params }: Params) {
   return (
     <main className="article-shell">
       <nav className="breadcrumb" aria-label="パンくず">
-        <a href="/">ホーム</a>
+        <a href="/">脳イキ研究ノート</a>
         <span>/</span>
-        <span>{article.title}</span>
+        <span>{article.group}</span>
       </nav>
 
       <article className="article">
-        <p className="kicker">{article.group}</p>
-        <h1>{article.title}</h1>
-        <p className="article-meta">編集・調査: 汐 / 最終更新: {article.last_updated}</p>
-        <aside className="article-research-note" aria-label="この記事の調査方針">
-          <strong>この記事の調査方針</strong>
-          <p>
-            体験談と研究資料を分け、研究で確認されていること・推測できること・体験談として語られていること・まだ分からないことを混同しないよう編集しています。
+        <header className="article-head">
+          <h1>{article.title}</h1>
+          <p className="article-meta">
+            編集・調査 <a href="/about">汐</a>{"\u3000"}｜{"\u3000"}{article.last_updated} 更新
           </p>
-          <p>
-            <a href="/about">編集者とサイト方針</a> ／ <a href="/evidence">参考にした研究と、そこから言えること・言えないこと</a>
-          </p>
-        </aside>
+        </header>
+        <figure className="wide-photo">
+          <img src="/images/earphones-sheets.jpg" alt="白いシーツの上に置かれたイヤホン" width={1200} height={800} />
+        </figure>
         {markdownToNodes(body, idToUrl)}
 
         <aside className="article-note">
           <strong>読んでいて怖くなった時は、そこで止めてください。</strong>
-          <p>不快感、眠れなさ、動悸、日常生活への影響がある場合は、コツ探しより休むことを優先してください。</p>
+          <p>
+            頭痛、動悸、強い不安、眠れない状態が続く時は、続けるより休むことを優先してください。
+            <a href="/articles/f-09-safety">止める目安と、相談先</a>
+          </p>
         </aside>
       </article>
 
-      {shouldShowListCta(article) ? listAcquisitionCta("article") : null}
+      <section className="after-article">{memoBox("article")}</section>
 
       {related.length ? (
-        <section className="section related-section">
-          <div className="section-head">
-            <p className="kicker">近い悩み</p>
-            <h2>次に読むなら、このあたりです。</h2>
-            <p>今の状態に近い記事だけ拾って読めます。全部読む必要はありません。</p>
-          </div>
-          <div className="article-grid">{related.map((item) => articleCard(item))}</div>
+        <section className="after-article">
+          <h2>近い状態の記事</h2>
+          {tocList(related)}
         </section>
       ) : null}
-
-      {guideCta()}
 
       <script
         type="application/ld+json"

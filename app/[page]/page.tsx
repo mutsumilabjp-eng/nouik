@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       url: `/${page}`,
       siteName: "脳イキ研究ノート",
       type: "website",
-      images: ["/images/hero-desk.jpg"],
+      images: ["/images/night-room.jpg"],
     },
   };
 }

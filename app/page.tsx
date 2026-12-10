@@ -1,164 +1,121 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
-import { articleCard, getArticleById, getArticlesByGroup, guideCta, listAcquisitionCta } from "./site";
+import { memoBox, tocList, typeOrder } from "./site";
 
 export default function Home() {
-  const byGroup = getArticlesByGroup();
-  const first = getArticleById("F02");
-  const safety = getArticleById("F09");
-  const hub = getArticleById("F13");
-
   return (
-    <main>      <section className="hero">
-        <div className="hero-copy">
-          <p className="kicker">昨日、脳イキ音声を止めたあとに検索したあなたへ</p>
-          <h1>
-            脳イキできた人の
-            <br />
-            コメントばかり。
-            <br />
-            自分には何もない。
-          </h1>
-          <p>
-            脳イキ音声やASMRで何も感じない、少し来るのに途中で止まる、怖くなって閉じる。これ、私だけ？と思ったなら、まず昨日に近い状態から見てください。
-          </p>
-          <div className="hero-actions">
-            <a className="button" href="#cannot">
-            今の状態から探す
-          </a>
-          {first ? (
-            <a className="text-link" href={`/articles/${first.slug}`}>
-              本当にあるのか読む
-            </a>
-          ) : null}
+    <>
+      <section className="night">
+        <div className="inner">
+          <div>
+            <p className="kicker">18歳以上の方へ{"\u3000"}成人向けの読み物です</p>
+            <h1>脳イキを試して、立ち止まった夜に読むノート</h1>
+            <p className="lead">
+              音声やASMRを試したのに何も起きなかった。途中で急に冷めた。少し反応したら怖くなった。検索しても強い言葉ばかりで疲れてしまった人のために、体験談や相談、周辺の研究を読んで整理しています。
+            </p>
+            <div className="hero-links">
+              <a className="button" href="#types">
+                昨日の止まり方から選ぶ
+              </a>
+              <a href="#about">このノートについて</a>
+            </div>
+          </div>
+          <figure>
+            <img src="/images/night-room.jpg" alt="灯りを落とした夜の寝室" width={1200} height={1500} />
+          </figure>
         </div>
-          <div className="hero-chips" aria-label="よくある検索のきっかけ">
-            <span>何も感じない</span>
-            <span>怖くなった</span>
-            <span>途中で止まる</span>
+      </section>
+
+      <main className="sheet">
+        <div className="block-row" id="types">
+          <figure className="wide-photo">
+            <img src="/images/earphones-sheets.jpg" alt="白いシーツの上に置かれたイヤホン" width={1200} height={800} />
+          </figure>
+          <div className="margin-note">6つの止まり方</div>
+          <div className="body">
+            <h2>昨日はどこで止まりましたか</h2>
+            <p>「できない」と一言でまとめると、次に何を見ればいいかが分からなくなります。近いものから読んでください。</p>
+            {tocList(typeOrder)}
+            <p className="fine">
+              どれにも決めきれない時は、<a href="/articles/f-13-hub-cannot">「できない」を6つに分けて見直す記事</a>から。
+            </p>
           </div>
         </div>
-        <figure className="hero-media">
-          <img src="/images/hero-desk.jpg" alt="夜の静かな机に開かれたノートとランプが置かれている" width={1200} height={900} />
-          <figcaption>効いた人の話だけでは、止まった場所は見えてきません。</figcaption>
-        </figure>
-      </section>
 
-      <section className="statement-panel">
-        <p>信じたい気持ちと、疑う気持ちが同時にある。</p>
-        <h2>まずは「起きた人の話」と「自分に起きるか」を分けて読みます。</h2>
-      </section>
-
-      <section className="trust-ribbon" aria-label="このサイトの読み方">
-        <div>
-          <span>01</span>
-            <strong>できた人の声だけで決めない</strong>
-          <p>コメント欄が熱いほど、自分だけ遅れている気がします。まず、その見え方から離れます。</p>
+        <div className="block-row">
+          <div className="margin-note">はじめて読むなら</div>
+          <div className="body">
+            <h2>言葉の意味と、本当かどうか</h2>
+            {tocList(["F01", "F02", "F04"])}
+          </div>
         </div>
-        <div>
-          <span>02</span>
-          <strong>昨日の場面から読む</strong>
-            <p>何も感じない、怖い、止まる。検索した理由に近いところから入ります。</p>
+
+        <div className="block-row" id="about">
+          <div className="margin-note">
+            このノートについて
+            <br />
+            汐（しお）
+          </div>
+          <div className="body split">
+            <img src="/images/notebook-window.jpg" alt="夜の窓辺に開いたノート" width={900} height={1200} />
+            <div>
+              <p>
+                編集と調査を担当している汐です。私自身は、脳イキを経験したことがありません。最初に調べた時、目に入るのは強い表現の成功談ばかりで、何も感じなかった人や怖くなった人の言葉がほとんど見当たらないことに引っかかりました。
+              </p>
+              <p>
+                それから個人の体験談や相談の記録、ASMRなど音への反応を扱った研究を読み集め、どんな場面で止まりやすいのかを少しずつ書きとめてきました。誰かの感覚を採点するための場所ではありません。自分の戸惑いを、落ち着いて言葉にするためのノートです。
+              </p>
+              <p>
+                <a href="/about">汐と、このノートの方針</a>
+              </p>
+            </div>
+          </div>
         </div>
-        <div>
-          <span>03</span>
-          <strong>無理に続けない</strong>
-            <p>不快感や生活への影響がある時は、コツ探しより中断を先に置きます。</p>
+
+        <div className="block-row">
+          <div className="margin-note">メモ</div>
+          <div className="body">{memoBox("top")}</div>
         </div>
-      </section>
 
-      <section className="section" id="start">
-        <div className="section-head">
-          <p className="kicker">最初に読みたい人へ</p>
-          <h2>「本当なの？」が頭から離れない時に。</h2>
-          <p>
-            コメント欄を見るほど、自分だけ置いていかれた感じがする。そんな時は、成功談を増やすより、まず問いを小さく分けた方が読みやすくなります。
-          </p>
+        <div className="block-row" id="safety">
+          <div className="margin-note">やめどき</div>
+          <div className="body split">
+            <img src="/images/bedside-lamp.jpg" alt="枕元の小さな灯り" width={900} height={1200} />
+            <div>
+              <h2>怖くなったら、続けなくていい</h2>
+              <p>
+                聞いている最中やあとに、気分の悪さ、痛み、強い不安、眠れない状態が続くなら、その日はそこで止めてください。反応を確かめることより、体調と睡眠の方がずっと大事です。
+                <a href="/articles/f-09-safety">止める目安と、相談先</a>
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="article-grid">{byGroup["はじめに"].map(articleCard)}</div>
-      </section>
 
-      <section className="feature-row">
-        <img src="/images/notebook-sun.jpg" alt="窓辺のノートとやわらかい日差し" width={1000} height={750} />
-        <div>
-          <p className="kicker">自分を責める前に</p>
-          <h2>効かなかった日は、失敗の日とは限りません。</h2>
-          <p>
-            音量、体調、眠気、怖さ、期待しすぎ。あとから見ると、小さな要因が重なっていたと分かることがあります。ここでは「できない人」と決めつけず、止まった場所を見る読み方に寄せています。
-          </p>
-          {hub ? (
-            <a className="button" href={`/articles/${hub.slug}`}>
-              止まった場所を見る
-            </a>
-          ) : null}
+        <div className="block-row">
+          <div className="margin-note">詳細ガイド</div>
+          <div className="body">
+            <p>
+              記事を読んで、自分の場合はどこで止まっているのかをもう少し確かめたくなった方には、条件を一つずつ変えて比べる考え方と記録の残し方をまとめた
+              <a href="/premium-guide">詳細ガイド</a>
+              もあります。急いで手に取るものではないので、気になった時にのぞいてみてください。
+            </p>
+          </div>
         </div>
-      </section>
 
-      <section className="section" id="cannot">
-        <div className="section-head">
-          <p className="kicker">今の状態から選ぶ</p>
-          <h2>「できない」の中身は、人によってかなり違います。</h2>
-          <p>
-            何もないのか、少しあるのに快くないのか、怖さで止まるのか。似て見える悩みでも、読む順番は変わります。
-          </p>
-        </div>
-        <div className="article-grid">{byGroup["うまくいかない時"].map(articleCard)}</div>
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <p className="kicker">状態別</p>
-          <h2>「自分はどれだろう」と迷う時に。</h2>
-          <p>ひとつに決めきれなくてもかまいません。複数に当てはまる人もいます。</p>
-        </div>
-        <div className="article-grid">{byGroup["状態別"].map(articleCard)}</div>
-      </section>
-
-      {listAcquisitionCta("top")}
-
-      <section className="evidence-strip">
-        <div>
-          <p className="kicker">気になる人へ</p>
-          <h2>研究で分かることと、体験談に残ることがあります。</h2>
-          <p>
-            論文や公的情報は確認しています。ただし、個別の体験を「研究で証明済み」とは扱いません。気になる人が元資料まで戻れるように、確認した資料をまとめています。
-          </p>
-          <a className="text-link" href="/evidence">
-            参考資料を見る
-          </a>
-        </div>
-        <img src="/images/study-window.jpg" alt="窓辺の机で資料を読む静かな作業風景" width={1000} height={750} />
-      </section>
-
-      <section className="section">
-        <div className="section-head">
-          <p className="kicker">怖さや不安がある時</p>
-          <h2>続けるか迷ったら、先に止まる目安を見てください。</h2>
-          <p>不快感、眠れなさ、日常への影響がある時は、うまくなる方法を探す前に距離を置く方が合う場合があります。</p>
-        </div>
-        <div className="article-grid">{byGroup["安全性"].map(articleCard)}</div>
-        {safety ? (
-          <a className="button secondary-button" href={`/articles/${safety.slug}`}>
-            安全性の記事を読む
-          </a>
-        ) : null}
-      </section>
-
-      {guideCta()}
-
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "脳イキ研究ノート",
-            description:
-              "脳イキ音声やASMRで反応する人と何も起きない人の差を、感じない・怖い・途中で止まる状態別に見ていく情報サイトです。",
-            inLanguage: "ja",
-          }),
-        }}
-      />
-    </main>
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "脳イキ研究ノート",
+              description:
+                "脳イキ音声やASMRを試して何も起きない、途中で冷める、怖くなった人のために、体験談と研究を読んで6つの止まり方に整理しているノートです。",
+              inLanguage: "ja",
+            }),
+          }}
+        />
+      </main>
+    </>
   );
 }
