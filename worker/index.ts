@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { enrollStepMail, handleRunNow, handleUnsubscribe, runDueStepMails } from "./step-mail";
 
 interface Env {
   ASSETS: Fetcher;
@@ -11,6 +12,7 @@ interface Env {
   INBOUND_FORWARD_EMAIL?: string;
   SUBSCRIBE_FROM_EMAIL?: string;
   SUBSCRIBE_NOTIFY_EMAIL?: string;
+  STEP_MAIL_RUN_KEY?: string;
   IMAGES: {
     input(stream: ReadableStream): {
       transform(options: Record<string, unknown>): {
@@ -386,6 +388,14 @@ async function handleSubscribe(request: Request, env: Env) {
       await saveSubscription(env.DB, { email, kind, source, page, submittedAt });
       storageStatus = "D1保存済み";
       storageSaved = true;
+      if (kind === "content") {
+        try {
+          const enrolled = await enrollStepMail(env, email, await sha256(email));
+          storageStatus += ` / ステップメール: ${JSON.stringify(enrolled)}`;
+        } catch (error) {
+          storageStatus += ` / ステップメール登録失敗: ${error instanceof Error ? error.message : "unknown error"}`;
+        }
+      }
     } catch (error) {
       storageStatus = `D1保存失敗: ${error instanceof Error ? error.message : "unknown error"}`;
     }
@@ -466,6 +476,14 @@ const worker = {
       return handleSubscribe(request, env ?? {});
     }
 
+    if (url.pathname === "/api/unsubscribe") {
+      return handleUnsubscribe(request, env ?? {});
+    }
+
+    if (url.pathname === "/api/step-mail/run") {
+      return handleRunNow(request, env ?? {});
+    }
+
     if (url.pathname === "/api/resend-inbound") {
       return handleResendInbound(request, env ?? {});
     }
@@ -482,6 +500,15 @@ const worker = {
     }
 
     return handler.fetch(request, env, ctx);
+  },
+
+  // 毎時0分。送る時刻（日本時間20時）が来た人にステップメールを送る。
+  async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(
+      runDueStepMails(env).then((sent) => {
+        if (sent.length) console.log("step-mail", JSON.stringify(sent));
+      }),
+    );
   },
 };
 

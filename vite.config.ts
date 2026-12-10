@@ -21,6 +21,8 @@ const localBindingConfig = {
     { pattern: "www.nouiki-lab.com", custom_domain: true },
   ],
   main: "./worker/index.ts",
+  // ステップメールの送信（worker/step-mail.ts）。毎時0分に、送る時刻が来た人へ送る。
+  triggers: { crons: ["0 * * * *"] },
   compatibility_flags: ["nodejs_compat"],
   vars: {
     INBOUND_FORWARD_EMAIL: "sey.nouiki@gmail.com",
