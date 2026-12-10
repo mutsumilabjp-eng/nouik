@@ -51,4 +51,8 @@ export const rawArticles = [
     "F15_how_to.md",
     "---\nf_id: \"F15\"\ntitle: \"脳イキのやり方。初心者が始める前に知っておきたいこと\"\nmeta_description: \"脳イキのやり方\"\ntarget_keyword: \"脳イキ やり方\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F13\", \"F09\", \"F01\", \"F05\", \"F06\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-10\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
   ],
+  [
+    "F16_sensation.md",
+    "---\nf_id: \"F16\"\ntitle: \"脳イキはどんな感覚か。体験談の語られ方とASMRとの違い\"\nmeta_description: \"脳イキの感覚\"\ntarget_keyword: \"脳イキ 感覚\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F11\", \"F08\", \"F02\", \"F09\", \"F15\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-10\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
+  ],
 ] as const;
