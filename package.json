@@ -13,7 +13,8 @@
     "check": "node scripts/audit-site.mjs",
     "test": "npm run build && npm run check",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern pages-dist",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "deploy:cloudflare": "npm run build && npm run check && wrangler deploy -c dist/server/wrangler.json"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",

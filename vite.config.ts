@@ -3,8 +3,8 @@ import { defineConfig } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
 
-const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
+// 本番はご本人の Cloudflare（Intimate アカウント）の D1 `nouiki-lab`。
+const NOUIKI_D1_DATABASE_ID = "16df110e-e1d6-40eb-8e2e-264e5827d61e";
 
 const { d1, r2 } = hostingConfig;
 
@@ -12,6 +12,9 @@ const { d1, r2 } = hostingConfig;
 const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 
 const localBindingConfig = {
+  name: "nouiki-lab",
+  account_id: "237635ef19dcf47fc6709fefe53e4c18",
+  compatibility_date: "2026-08-01",
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   vars: {
@@ -29,8 +32,8 @@ const localBindingConfig = {
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: "nouiki-lab",
+          database_id: NOUIKI_D1_DATABASE_ID,
         },
       ]
     : [],
