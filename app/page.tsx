@@ -45,7 +45,7 @@ export default function Home() {
           <div className="margin-note">はじめて読むなら</div>
           <div className="body">
             <h2>言葉の意味と、本当かどうか</h2>
-            {tocList(["F01", "F02", "F04"])}
+            {tocList(["F15", "F01", "F02", "F04"])}
           </div>
         </div>
 
