@@ -67,6 +67,7 @@ export default function RootLayout({
               <a href="/disclaimer">免責事項</a>
               <a href="/privacy">個人情報の扱い</a>
               <a href="/contact">お問い合わせ</a>
+              <a href="/sender">発行者情報</a>
             </nav>
           </footer>
         </div>

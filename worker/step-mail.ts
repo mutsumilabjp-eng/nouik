@@ -73,7 +73,8 @@ function buildMail(mail: StepMail, token: string) {
 ${mail.html}
 <div style="margin-top:28px;padding-top:14px;border-top:1px solid #e4ded4;font-family:sans-serif;font-size:12px;line-height:1.7;color:#8a8178">
 <p style="margin:0 0 6px">このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。全8通で終わります。このメールに返信すると運営者に届きます。</p>
-<p style="margin:0"><a href="${unsub}" style="color:#8a8178">配信を停止する</a>&#12288;<a href="${SITE}/privacy" style="color:#8a8178">個人情報の扱い</a>&#12288;<a href="${SITE}/about" style="color:#8a8178">運営者について</a></p>
+<p style="margin:0"><a href="${unsub}" style="color:#8a8178">配信を停止する</a>&#12288;<a href="${SITE}/privacy" style="color:#8a8178">個人情報の扱い</a>&#12288;<a href="${SITE}/sender" style="color:#8a8178">発行者情報</a></p>
+<p style="margin:6px 0 0">発行者：脳イキ研究ノート（編集・調査 汐（セイ））&#12288;問い合わせ：contact@nouiki-lab.com</p>
 </div>
 </div></body></html>`;
   const text = `${mail.text}
@@ -82,6 +83,8 @@ ${mail.html}
 このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。全8通で終わります。このメールに返信すると運営者に届きます。
 配信を停止する: ${unsub}
 個人情報の扱い: ${SITE}/privacy
+発行者情報: ${SITE}/sender
+発行者：脳イキ研究ノート（編集・調査 汐（セイ））  問い合わせ：contact@nouiki-lab.com
 `;
   return { html, text, unsub };
 }
