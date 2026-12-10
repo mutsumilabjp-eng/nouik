@@ -168,6 +168,7 @@ p { margin: 0 0 1.1em; }
 
 /* 年齢確認 */
 .age-gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1.5rem; background: rgba(27, 30, 35, 0.86); }
+html[data-age="ok"] .age-gate { display: none; }
 .age-gate-panel { max-width: 30rem; background: var(--paper); padding: 2.2rem 2rem; }
 .age-gate-panel h2 { font-size: 1.3rem; }
 .age-gate-actions { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; margin-top: 1.2rem; }

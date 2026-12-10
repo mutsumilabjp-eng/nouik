@@ -33,7 +33,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja">
+    <html lang="ja" suppressHydrationWarning>
+      <head>
+        {/* 確認済みの人には、描画前に年齢確認を隠す（一瞬見えるのを防ぐ） */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(localStorage.getItem("nouiki-age-confirmed")==="yes")document.documentElement.setAttribute("data-age","ok")}catch(e){}',
+          }}
+        />
+      </head>
       <body>
         <div id="site-shell">
           <header className="site-header">

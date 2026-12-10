@@ -14,6 +14,7 @@ function hasConfirmedAge() {
 }
 
 function storeAgeConfirmation() {
+  document.documentElement.setAttribute("data-age", "ok");
   try {
     window.localStorage.setItem(storageKey, "yes");
   } catch {
