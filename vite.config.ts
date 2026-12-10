@@ -15,6 +15,11 @@ const localBindingConfig = {
   name: "nouiki-lab",
   account_id: "237635ef19dcf47fc6709fefe53e4c18",
   compatibility_date: "2026-08-01",
+  workers_dev: true,
+  routes: [
+    { pattern: "nouiki-lab.com", custom_domain: true },
+    { pattern: "www.nouiki-lab.com", custom_domain: true },
+  ],
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   vars: {
