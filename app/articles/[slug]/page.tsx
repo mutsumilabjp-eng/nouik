@@ -69,7 +69,7 @@ export default async function ArticlePage({ params }: Params) {
         inLanguage: "ja",
         author: {
           "@type": "Person",
-          name: "汐",
+          name: "汐（セイ）",
           url: `${baseUrl}/about`,
           description: "体験談と研究資料を分けて調査・編集する編集者。脳イキ経験者ではないことを開示しています。",
         },
@@ -111,13 +111,13 @@ export default async function ArticlePage({ params }: Params) {
         <header className="article-head">
           <h1>{article.title}</h1>
           <p className="article-meta">
-            編集・調査 <a href="/about">汐</a>{"\u3000"}｜{"\u3000"}{article.last_updated} 更新
+            編集・調査 <a href="/about">汐（セイ）</a>{"\u3000"}｜{"\u3000"}{article.last_updated} 更新
           </p>
         </header>
         <figure className="wide-photo">
           <img src="/images/earphones-sheets.jpg" alt="白いシーツの上に置かれたイヤホン" width={1200} height={800} />
         </figure>
-        {markdownToNodes(body, idToUrl)}
+        {markdownToNodes(body, idToUrl, Number(article.f_id.slice(1)))}
 
         <aside className="article-note">
           <strong>読んでいて怖くなった時は、そこで止めてください。</strong>

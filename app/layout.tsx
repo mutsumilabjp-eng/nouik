@@ -51,7 +51,7 @@ export default function RootLayout({
           {children}
           <AgeGate />
           <footer className="site-footer">
-            <p>脳イキ研究ノート{"\u3000"}編集・調査 汐</p>
+            <p>脳イキ研究ノート{"\u3000"}編集・調査 汐（セイ）</p>
             <nav className="footer-links" aria-label="サイト情報">
               <a href="/about">このノートについて</a>
               <a href="/evidence">参考にした研究</a>

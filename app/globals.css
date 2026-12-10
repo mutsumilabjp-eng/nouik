@@ -139,6 +139,8 @@ p { margin: 0 0 1.1em; }
 .article-meta { font-family: var(--gothic); font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.06em; margin: 0; }
 .article .wide-photo img { aspect-ratio: 21 / 9; }
 .article h2 { margin-top: 3rem; }
+.article .breath { margin: 3.2rem 0 0; }
+.article .breath img { display: block; width: 100%; aspect-ratio: 12 / 5; object-fit: cover; }
 .article h2::before { content: ""; display: block; width: 1.5rem; border-top: 1px solid var(--ink); margin-bottom: 1rem; }
 .article ul { padding-left: 1.2em; margin: 0 0 1.2em; }
 .article li { margin-bottom: 0.3em; }

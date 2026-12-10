@@ -183,9 +183,22 @@ function inlineNodes(text: string, idToUrl: Record<string, string>): ReactNode[]
   return parts;
 }
 
-export function markdownToNodes(markdown: string, idToUrl: Record<string, string>) {
+// 記事の途中に挟む、ひと息つくための写真（意味は持たせない。Pexels、PHOTOS.md 参照）
+const breathPhotos = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/images/breath/breath-0${n}.jpg`);
+
+function breathFigure(key: string, index: number) {
+  return (
+    <figure className="breath" key={key} aria-hidden="true">
+      <img src={breathPhotos[index % breathPhotos.length]} alt="" width={1440} height={600} loading="lazy" decoding="async" />
+    </figure>
+  );
+}
+
+/** breathSeed を渡すと、3つ目と5つ目の見出しの前に写真を1枚ずつ挟む（記事ごとに違う写真になる）。 */
+export function markdownToNodes(markdown: string, idToUrl: Record<string, string>, breathSeed?: number) {
   const blocks: ReactNode[] = [];
   let listItems: string[] = [];
+  let h2Count = 0;
 
   function flushList() {
     if (!listItems.length) return;
@@ -203,6 +216,10 @@ export function markdownToNodes(markdown: string, idToUrl: Record<string, string
   for (const line of markdown.split("\n")) {
     if (line.startsWith("## ")) {
       flushList();
+      h2Count += 1;
+      if (breathSeed !== undefined && (h2Count === 3 || h2Count === 5)) {
+        blocks.push(breathFigure(`breath-${blocks.length}`, breathSeed + (h2Count === 5 ? 4 : 0)));
+      }
       blocks.push(<h2 key={`h2-${blocks.length}`}>{inlineNodes(line.slice(3), idToUrl)}</h2>);
     } else if (line.startsWith("### ")) {
       flushList();
