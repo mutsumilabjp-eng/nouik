@@ -183,6 +183,14 @@ function inlineNodes(text: string, idToUrl: Record<string, string>): ReactNode[]
   return parts;
 }
 
+// 記事のトップ写真。公開順（rawArticles の並び）で1枚ずつ進め、24枚で一巡する。
+// 同じ写真は最低10記事あける決まり：この配列は常に11枚以上を保つこと（今は24枚なので23記事あく）。
+const heroPhotos = Array.from({ length: 24 }, (_, i) => `/images/hero/hero-${String(i + 1).padStart(2, "0")}.jpg`);
+
+export function heroPhotoFor(articleIndex: number) {
+  return heroPhotos[articleIndex % heroPhotos.length];
+}
+
 // 記事の途中に挟む、ひと息つくための写真（意味は持たせない。Pexels、PHOTOS.md 参照）
 const breathPhotos = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `/images/breath/breath-0${n}.jpg`);
 

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleUrl, getArticleBySlug, getArticles, markdownToNodes, memoBox, tocList } from "../../site";
+import { articleUrl, getArticleBySlug, getArticles, heroPhotoFor, markdownToNodes, memoBox, tocList } from "../../site";
 
 type Params = {
   params: Promise<{ slug: string }>;
@@ -19,6 +19,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!article) return {};
 
   const canonical = articleUrl(article);
+  const hero = heroPhotoFor(getArticles().findIndex((item) => item.f_id === article.f_id));
   return {
     title: article.title,
     description: article.meta_description,
@@ -32,13 +33,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       type: "article",
       url: canonical,
       siteName: "脳イキ研究ノート",
-      images: ["/images/night-room.jpg"],
+      images: [hero],
     },
     twitter: {
       card: "summary_large_image",
       title: article.title,
       description: article.meta_description,
-      images: ["/images/night-room.jpg"],
+      images: [hero],
     },
   };
 }
@@ -51,6 +52,7 @@ export default async function ArticlePage({ params }: Params) {
   const articles = getArticles();
   const idToUrl = Object.fromEntries(articles.map((item) => [item.f_id, articleUrl(item)]));
   const related = article.internal_links.filter((id) => id !== article.f_id && articles.some((item) => item.f_id === id)).slice(0, 3);
+  const hero = heroPhotoFor(articles.findIndex((item) => item.f_id === article.f_id));
   const body = article.body.replace(/^# .*\n+/, "").trim();
   const canonicalPath = articleUrl(article);
   const canonicalUrl = `${baseUrl}${canonicalPath}`;
@@ -115,7 +117,7 @@ export default async function ArticlePage({ params }: Params) {
           </p>
         </header>
         <figure className="wide-photo">
-          <img src="/images/earphones-sheets.jpg" alt="白いシーツの上に置かれたイヤホン" width={1200} height={800} />
+          <img src={hero} alt="" width={1680} height={720} />
         </figure>
         {markdownToNodes(body, idToUrl, Number(article.f_id.slice(1)))}
 
