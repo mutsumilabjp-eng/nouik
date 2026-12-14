@@ -55,4 +55,8 @@ export const rawArticles = [
     "F16_sensation.md",
     "---\nf_id: \"F16\"\ntitle: \"脳イキはどんな感覚か。体験談の語られ方とASMRとの違い\"\nmeta_description: \"脳イキの感覚\"\ntarget_keyword: \"脳イキ 感覚\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F11\", \"F08\", \"F02\", \"F09\", \"F15\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-10\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
   ],
+  [
+    "F14_asmr_hypnosis.md",
+    "---\nf_id: \"F14\"\ntitle: \"脳イキとASMR・催眠音声の違い。聞いているのは音か、言葉か\"\nmeta_description: \"脳イキとASMR・催眠音声の違い\"\ntarget_keyword: \"脳イキ asmr\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F16\", \"F15\", \"F11\", \"F05\", \"F08\", \"F07\", \"F09\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-14\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
+  ],
 ] as const;
