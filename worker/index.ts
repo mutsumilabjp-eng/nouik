@@ -462,6 +462,51 @@ async function handleSubscribe(request: Request, env: Env) {
   return jsonResponse({ message: "登録を受け付けました。" });
 }
 
+// ボタン・リンクのクリックを数える（個人を特定する情報は持たない）。navigator.sendBeacon から届く。
+function clip(value: unknown, max: number) {
+  return typeof value === "string" ? value.slice(0, max) : "";
+}
+
+async function handleCtaClick(request: Request, env: Env) {
+  if (request.method !== "POST") {
+    return new Response(null, { status: 405 });
+  }
+  if (!env.DB) {
+    return new Response(null, { status: 204 });
+  }
+  let data: Record<string, unknown> = {};
+  try {
+    data = JSON.parse((await request.text()).slice(0, 2000));
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const cta = clip(data.cta, 80);
+  const href = clip(data.href, 300);
+  if (!cta && !href) {
+    return new Response(null, { status: 400 });
+  }
+  await env.DB.batch([
+    env.DB.prepare(
+      `CREATE TABLE IF NOT EXISTS cta_clicks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        cta TEXT,
+        href TEXT,
+        page TEXT,
+        src TEXT,
+        created_at TEXT NOT NULL
+      )`,
+    ),
+    env.DB.prepare(`INSERT INTO cta_clicks (cta, href, page, src, created_at) VALUES (?, ?, ?, ?, ?)`).bind(
+      cta,
+      href,
+      clip(data.page, 200),
+      clip(data.src, 100),
+      new Date().toISOString(),
+    ),
+  ]);
+  return new Response(null, { status: 204 });
+}
+
 // Image security config. SVG sources with .svg extension auto-skip the
 // optimization endpoint on the client side (served directly, no proxy).
 // To route SVGs through the optimizer (with security headers), set
@@ -474,6 +519,10 @@ const worker = {
 
     if (url.pathname === "/api/subscribe") {
       return handleSubscribe(request, env ?? {});
+    }
+
+    if (url.pathname === "/api/cta") {
+      return handleCtaClick(request, env ?? {});
     }
 
     if (url.pathname === "/api/unsubscribe") {

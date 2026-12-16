@@ -42,6 +42,8 @@ export default function RootLayout({
               'try{if(localStorage.getItem("nouiki-age-confirmed")==="yes")document.documentElement.setAttribute("data-age","ok")}catch(e){}',
           }}
         />
+        {/* ボタン・リンクのクリックを /api/cta で数える。最初に来た参照元（note.com など）も添える */}
+        <script dangerouslySetInnerHTML={{ __html: '(function(){try{var s=sessionStorage;if(!s.getItem("nl-src")){var h="";try{h=document.referrer?new URL(document.referrer).hostname:""}catch(e){}if(h===location.hostname)h="";s.setItem("nl-src",h||"direct")}}catch(e){}document.addEventListener("click",function(e){var t=e.target;var a=t&&t.closest?t.closest("[data-cta],a[href*=premium-guide],a[href*=deeps]"):null;if(!a||!navigator.sendBeacon)return;var src="";try{src=sessionStorage.getItem("nl-src")||""}catch(e){}navigator.sendBeacon("/api/cta",JSON.stringify({cta:a.getAttribute("data-cta")||"",href:a.getAttribute("href")||"",page:location.pathname,src:src}))},true)})();' }} />
       </head>
       <body>
         <div id="site-shell">
