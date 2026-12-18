@@ -59,4 +59,8 @@ export const rawArticles = [
     "F14_asmr_hypnosis.md",
     "---\nf_id: \"F14\"\ntitle: \"脳イキとASMR・催眠音声の違い。聞いているのは音か、言葉か\"\nmeta_description: \"脳イキとASMR・催眠音声の違い\"\ntarget_keyword: \"脳イキ asmr\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F16\", \"F15\", \"F11\", \"F05\", \"F08\", \"F07\", \"F09\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-14\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
   ],
+  [
+    "F17_listening.md",
+    "---\nf_id: \"F17\"\ntitle: \"脳イキ音声の聞き方。作品を替える前に見るイヤホン・音量・時間・長さ\"\nmeta_description: \"脳イキ音声の聞き方\"\ntarget_keyword: \"脳イキ 音声\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F15\", \"F14\", \"F07\", \"F06\", \"F08\", \"F10\", \"F05\", \"F09\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-18\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
+  ],
 ] as const;
