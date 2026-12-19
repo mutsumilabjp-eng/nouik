@@ -22,7 +22,7 @@ export type Article = {
 };
 
 export const categoryOrder = ["はじめに", "うまくいかない時", "状態別", "安全性"] as const;
-export const premiumGuideUrl = "https://deeps.me/u/sei/a/nouiki";
+export const premiumGuideUrl = "https://note.com/sei_nouiki";
 
 const categoryMap: Record<string, (typeof categoryOrder)[number]> = {
   F15: "はじめに",

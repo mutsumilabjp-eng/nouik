@@ -135,11 +135,11 @@ export default function PremiumGuidePage() {
         <div className="block-row">
           <div className="margin-note">お求めについて</div>
           <div className="body">
-            <div className="spec">本編と参考資料{"\u3000"}約39,000文字＋記入用の別紙4点{"\u3000"}／{"\u3000"}5,980円{"\u3000"}／{"\u3000"}18歳以上の方へ{"\u3000"}／{"\u3000"}販売は外部サイト（deeps.me）</div>
-            <p>特定の体験や結果を約束するものではありません。急いで決めるものでもないので、気になった時に販売ページを確かめてみてください。</p>
+            <div className="spec">本編と参考資料{"\u3000"}約39,000文字＋記入用の別紙4点{"\u3000"}／{"\u3000"}18歳以上の方へ{"\u3000"}／{"\u3000"}販売はnoteへ移しています</div>
+            <p>特定の体験や結果を約束するものではありません。いまnoteでの販売を準備しています。それまでは、汐のnoteで無料の記事を読めます。</p>
             <p>
-              <a className="button" href={premiumGuideUrl} data-cta="premium-guide-deeps" rel="noopener">
-                deeps.me で詳細ガイドを見る
+              <a className="button" href={premiumGuideUrl} data-cta="premium-guide-note" rel="noopener">
+                汐のnoteを見る
               </a>
             </p>
             <p className="fine">
