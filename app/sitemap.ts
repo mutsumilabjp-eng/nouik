@@ -7,6 +7,7 @@ export default function sitemap() {
   return [
     { url: base, lastModified: siteUpdated },
     { url: `${base}/premium-guide`, lastModified: siteUpdated },
+    { url: `${base}/memo`, lastModified: siteUpdated },
     { url: `${base}/premium-updates`, lastModified: siteUpdated },
     ...getArticles().map((article) => ({
       url: `${base}${articleUrl(article)}`,

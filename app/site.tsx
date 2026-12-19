@@ -148,13 +148,13 @@ export function tocList(ids: string[]): ReactNode {
   );
 }
 
-export function memoBox(source: "top" | "article" = "top") {
+export function memoBox(source: "top" | "article" | "note" = "top") {
   return (
     <div className="memo" id="memo">
       <h2>昨日の状態を、1分で分けるメモ</h2>
       <p>6つの止まり方から、昨日の自分に近いものを選ぶだけの1枚です。メールで届きます。費用はかからず、いつでも解除できます。</p>
       <SubscriptionForm
-        cta={source === "top" ? "top-free-memo" : "article-free-memo"}
+        cta={source === "top" ? "top-free-memo" : source === "note" ? "note-free-memo" : "article-free-memo"}
         description="昨日どこで止まったのかを分けるための短いメモです。"
         heading="昨日の状態を1分で分けるメモ"
         kind="content"
