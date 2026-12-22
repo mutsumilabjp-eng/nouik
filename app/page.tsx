@@ -90,17 +90,6 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="block-row">
-          <div className="margin-note">詳細ガイド</div>
-          <div className="body">
-            <p>
-              記事を読んで、自分の場合はどこで止まっているのかをもう少し確かめたくなった方には、条件を一つずつ変えて比べる考え方と記録の残し方をまとめた
-              <a href="/premium-guide">詳細ガイド</a>
-              もあります。急いで手に取るものではないので、気になった時にのぞいてみてください。
-            </p>
-          </div>
-        </div>
-
         <script
           type="application/ld+json"
           suppressHydrationWarning
