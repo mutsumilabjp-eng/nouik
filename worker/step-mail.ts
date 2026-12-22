@@ -17,6 +17,8 @@ const SITE = "https://nouiki-lab.com";
 const SEND_HOUR_JST = 20;
 const BATCH_LIMIT = 80;
 const fromFallback = "notify@nouiki-lab.com";
+// 読者の返信は問い合わせ窓口（sey.nouiki に転送）で受ける。
+const replyToAddress = "contact@nouiki-lab.com";
 
 const tableSql = `CREATE TABLE IF NOT EXISTS step_mail_queue (
   email_hash TEXT PRIMARY KEY,
@@ -72,7 +74,7 @@ function buildMail(mail: StepMail, token: string) {
 <div style="max-width:560px;margin:0 auto;padding:28px 22px;background:#fffdf9;color:#2b2722;font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-size:16px;line-height:1.9">
 ${mail.html}
 <div style="margin-top:28px;padding-top:14px;border-top:1px solid #e4ded4;font-family:sans-serif;font-size:12px;line-height:1.7;color:#8a8178">
-<p style="margin:0 0 6px">このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。全8通で終わります。このメールに返信すると運営者に届きます。</p>
+<p style="margin:0 0 6px">このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。1日1通、全8通です。そのあとは、新しい記事や詳細ガイドを出す時だけお送りします。このメールに返信すると運営者に届きます。</p>
 <p style="margin:0"><a href="${unsub}" style="color:#8a8178">配信を停止する</a>&#12288;<a href="${SITE}/privacy" style="color:#8a8178">個人情報の扱い</a>&#12288;<a href="${SITE}/sender" style="color:#8a8178">発行者情報</a></p>
 <p style="margin:6px 0 0">発行者：脳イキ研究ノート（編集・調査 汐（セイ））&#12288;問い合わせ：contact@nouiki-lab.com</p>
 </div>
@@ -80,7 +82,7 @@ ${mail.html}
   const text = `${mail.text}
 
 ────────
-このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。全8通で終わります。このメールに返信すると運営者に届きます。
+このメールは nouiki-lab.com で「昨日の状態を1分で分けるメモ」に登録された方にお送りしています。1日1通、全8通です。そのあとは、新しい記事や詳細ガイドを出す時だけお送りします。このメールに返信すると運営者に届きます。
 配信を停止する: ${unsub}
 個人情報の扱い: ${SITE}/privacy
 発行者情報: ${SITE}/sender
@@ -99,6 +101,7 @@ async function sendStepMail(env: StepMailEnv, to: string, mail: StepMail, token:
     body: JSON.stringify({
       from: `脳イキ研究ノート <${from}>`,
       to: [to],
+      reply_to: replyToAddress,
       subject: mail.subject,
       html,
       text,
