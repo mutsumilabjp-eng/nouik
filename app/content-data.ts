@@ -67,4 +67,8 @@ export const rawArticles = [
     "F18_tips.md",
     "---\nf_id: \"F18\"\ntitle: \"脳イキのコツは覚えるほど遠のく。練習を続けても手応えがない理由\"\nmeta_description: \"脳イキのコツと練習の続け方\"\ntarget_keyword: \"脳イキ コツ\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F15\", \"F17\", \"F07\", \"F06\", \"F08\", \"F09\", \"F10\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-23\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
   ],
+  [
+    "F19_energy-orgasm.md",
+    "---\nf_id: \"F19\"\ntitle: \"脳イキとエナジーオーガズムの違いは、届く音か自分の呼吸か\"\nmeta_description: \"脳イキとエナジーオーガズムの違い\"\ntarget_keyword: \"エナジーオーガズム\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F14\", \"F16\", \"F08\", \"F06\", \"F09\", \"F10\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-28\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
+  ],
 ] as const;
