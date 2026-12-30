@@ -7,7 +7,6 @@ export default function Home() {
       <section className="night">
         <div className="inner">
           <div>
-            <p className="kicker">18歳以上の方へ{"\u3000"}成人向けの読み物です</p>
             <h1>脳イキを試して、立ち止まった夜に読むノート</h1>
             <p className="lead">
               音声やASMRを試したのに何も起きなかった。途中で急に冷めた。少し反応したら怖くなった。検索しても強い言葉ばかりで疲れてしまった人のために、体験談や相談、周辺の研究を読んで整理しています。

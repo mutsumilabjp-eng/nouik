@@ -131,8 +131,8 @@ export default async function ArticlePage({ params }: Params) {
         )}
       </article>
 
-      {/* F09（やめどき）は体調が悪い時に読む記事なので、続きをすすめない */}
-      {article.f_id === "F09" ? null : <section className="after-article">{nextMailBox("article")}</section>}
+      {/* 登録フォームは全記事に付ける（2026-12-31 本人決定） */}
+      <section className="after-article">{nextMailBox("article")}</section>
 
       {related.length ? (
         <section className="after-article">
