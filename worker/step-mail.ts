@@ -1,9 +1,10 @@
 /**
  * ステップメール（「昨日の状態を1分で分けるメモ」登録者向けの8通）。
- * - 登録直後に1通目を送り、2通目からは翌日以降、毎日20時（日本時間）に1通ずつ送る。
+ * - 2026-12-30 から新しい登録は news-mail.ts の名簿へ入れる。ここは、それまでに登録した人へ残りを毎日20時（日本時間）に1通ずつ送るだけ。
  * - 送信は Resend。毎時の Cron で「送る時刻が来た人」を拾って送る（失敗した分も次の回で再送）。
  * - 文面は worker/step-mails.ts（scripts/gen-step-mails.py が mailmag/step_mail_sequence.md から作る）。
  */
+import { ensureNewsTable } from "./news-mail";
 import { stepMails, type StepMail } from "./step-mails";
 
 export interface StepMailEnv {
@@ -13,7 +14,7 @@ export interface StepMailEnv {
   STEP_MAIL_RUN_KEY?: string;
 }
 
-const SITE = "https://nouiki-lab.com";
+export const SITE = "https://nouiki-lab.com";
 const SEND_HOUR_JST = 20;
 const BATCH_LIMIT = 80;
 const fromFallback = "notify@nouiki-lab.com";
@@ -52,7 +53,7 @@ export function sendTimeAfterDays(from: Date, days: number) {
   return new Date(utc).toISOString();
 }
 
-function randomToken() {
+export function randomToken() {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -62,7 +63,7 @@ function escapeHtml(value: string) {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-function unsubscribeUrl(token: string) {
+export function unsubscribeUrl(token: string) {
   return `${SITE}/api/unsubscribe?t=${token}`;
 }
 
@@ -92,8 +93,15 @@ ${mail.html}
 }
 
 async function sendStepMail(env: StepMailEnv, to: string, mail: StepMail, token: string) {
+  return sendMail(env, to, { subject: mail.subject, ...buildMail(mail, token) });
+}
+
+export async function sendMail(
+  env: StepMailEnv,
+  to: string,
+  { subject, html, text, unsub }: { subject: string; html: string; text: string; unsub: string },
+) {
   if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY 未設定");
-  const { html, text, unsub } = buildMail(mail, token);
   const from = env.SUBSCRIBE_FROM_EMAIL || fromFallback;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -102,7 +110,7 @@ async function sendStepMail(env: StepMailEnv, to: string, mail: StepMail, token:
       from: `脳イキ研究ノート <${from}>`,
       to: [to],
       reply_to: replyToAddress,
-      subject: mail.subject,
+      subject,
       html,
       text,
       headers: {
@@ -127,11 +135,14 @@ async function deliver(env: StepMailEnv & { DB: D1Database }, row: QueueRow, now
     await env.DB.prepare(`UPDATE step_mail_queue SET status='done', updated_at=? WHERE email_hash=?`).bind(stamp, row.email_hash).run();
     return { step: row.next_step, ok: true, done: true };
   }
+  // 順番を待つ間に停止した人へ送らない。
+  const current = await env.DB.prepare(`SELECT status FROM step_mail_queue WHERE email_hash=?`).bind(row.email_hash).first<{ status: string }>();
+  if (current?.status !== "active") return { step: mail.step, ok: true, skipped: true };
   try {
     const id = await sendStepMail(env, row.email, mail, row.token);
     const isLast = mail.step >= stepMails.length;
     await env.DB.prepare(
-      `UPDATE step_mail_queue SET next_step=?, next_at=?, status=?, last_sent_at=?, last_error=NULL, updated_at=? WHERE email_hash=?`,
+      `UPDATE step_mail_queue SET next_step=?, next_at=?, status=?, last_sent_at=?, last_error=NULL, updated_at=? WHERE email_hash=? AND status='active'`,
     )
       .bind(mail.step + 1, sendTimeAfterDays(now, 1), isLast ? "done" : "active", stamp, stamp, row.email_hash)
       .run();
@@ -143,39 +154,6 @@ async function deliver(env: StepMailEnv & { DB: D1Database }, row: QueueRow, now
       .run();
     return { step: mail.step, ok: false, error: message };
   }
-}
-
-/** 登録時に呼ぶ。初めての人には1通目をすぐ送る。停止していた人が再登録したら続きから再開。 */
-export async function enrollStepMail(env: StepMailEnv, email: string, emailHash: string) {
-  if (!env.DB) return { enrolled: false, reason: "no-db" };
-  const db = env.DB;
-  await ensureStepMailTable(db);
-  const now = new Date();
-  const stamp = now.toISOString();
-  const existing = await db
-    .prepare(`SELECT email_hash, email, token, next_step, status FROM step_mail_queue WHERE email_hash=?`)
-    .bind(emailHash)
-    .first<QueueRow>();
-  if (existing) {
-    if (existing.status === "unsubscribed") {
-      await db
-        .prepare(`UPDATE step_mail_queue SET status='active', email=?, next_at=?, updated_at=? WHERE email_hash=?`)
-        .bind(email, sendTimeAfterDays(now, 1), stamp, emailHash)
-        .run();
-      return { enrolled: true, resumed: true };
-    }
-    return { enrolled: false, reason: "already" };
-  }
-  const row: QueueRow = { email_hash: emailHash, email, token: randomToken(), next_step: 1, status: "active" };
-  await db
-    .prepare(
-      `INSERT INTO step_mail_queue (email_hash, email, token, next_step, next_at, status, created_at, updated_at)
-       VALUES (?, ?, ?, 1, ?, 'active', ?, ?)`,
-    )
-    .bind(emailHash, email, row.token, stamp, stamp, stamp)
-    .run();
-  const result = await deliver({ ...env, DB: db }, row, now);
-  return { enrolled: true, first: result };
 }
 
 /** 送る時刻が来た人に1通ずつ送る（Cron から呼ぶ）。 */
@@ -215,16 +193,21 @@ export async function handleUnsubscribe(request: Request, env: StepMailEnv) {
   const token = (url.searchParams.get("t") || "").replace(/[^0-9a-f]/g, "").slice(0, 64);
   if (!env.DB || !token) return page("リンクが正しくありません", "<p>お手数ですが、届いたメールのリンクからもう一度開いてください。</p>", 400);
   await ensureStepMailTable(env.DB);
-  const row = await env.DB.prepare(`SELECT email_hash, status FROM step_mail_queue WHERE token=?`)
-    .bind(token)
-    .first<{ email_hash: string; status: string }>();
+  await ensureNewsTable(env.DB);
+  // どちらの名簿のリンクから来ても、その人へのメールは全部止める。
+  const row = await env.DB.prepare(
+    `SELECT email_hash FROM step_mail_queue WHERE token=? UNION ALL SELECT email_hash FROM news_subscribers WHERE token=? LIMIT 1`,
+  )
+    .bind(token, token)
+    .first<{ email_hash: string }>();
   if (!row) return page("リンクが正しくありません", "<p>お手数ですが、届いたメールのリンクからもう一度開いてください。</p>", 404);
 
   if (request.method === "POST") {
     const stamp = new Date().toISOString();
     await env.DB.batch([
-      env.DB.prepare(`UPDATE step_mail_queue SET status='unsubscribed', updated_at=? WHERE token=?`).bind(stamp, token),
-      env.DB.prepare(`UPDATE subscriptions SET status='unsubscribed', updated_at=? WHERE email_hash=? AND kind='content'`).bind(
+      env.DB.prepare(`UPDATE step_mail_queue SET status='unsubscribed', updated_at=? WHERE email_hash=?`).bind(stamp, row.email_hash),
+      env.DB.prepare(`UPDATE news_subscribers SET status='unsubscribed', updated_at=? WHERE email_hash=?`).bind(stamp, row.email_hash),
+      env.DB.prepare(`UPDATE subscriptions SET status='unsubscribed', updated_at=? WHERE email_hash=? AND kind IN ('content', 'news', 'paid')`).bind(
         stamp,
         row.email_hash,
       ),
@@ -232,13 +215,19 @@ export async function handleUnsubscribe(request: Request, env: StepMailEnv) {
         `INSERT INTO subscription_events (email_hash, kind, source, page, event_type, created_at) VALUES (?, 'content', 'mail', '/api/unsubscribe', 'unsubscribe', ?)`,
       ).bind(row.email_hash, stamp),
     ]);
-    return page("配信を停止しました", "<p>これ以降、このメールは届きません。これまで読んでくださって、ありがとうございました。</p>");
+    return page("配信を停止しました", "<p>これ以降、脳イキ研究ノートからのメールは届きません。これまで読んでくださって、ありがとうございました。</p>");
   }
 
-  if (row.status === "unsubscribed") return page("配信は停止済みです", "<p>このアドレスへのメールは、すでに止まっています。</p>");
+  // 前のメールのリンクでも、別の名簿で届いている間は止められるようにする。
+  const active = await env.DB.prepare(
+    `SELECT 1 AS n FROM step_mail_queue WHERE email_hash=? AND status<>'unsubscribed' UNION ALL SELECT 1 FROM news_subscribers WHERE email_hash=? AND status<>'unsubscribed' LIMIT 1`,
+  )
+    .bind(row.email_hash, row.email_hash)
+    .first();
+  if (!active) return page("配信は停止済みです", "<p>このアドレスへのメールは、すでに止まっています。</p>");
   return page(
     "配信を停止しますか",
-    `<p>「昨日の状態を1分で分けるメモ」のメールを止めます。</p>
+    `<p>脳イキ研究ノートから届くメールを、全部止めます。</p>
 <form method="post" action="/api/unsubscribe?t=${token}"><button type="submit" style="font:inherit;padding:10px 22px;background:#2b2722;color:#fffdf9;border:none;cursor:pointer">配信を停止する</button></form>`,
   );
 }

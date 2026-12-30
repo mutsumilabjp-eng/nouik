@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 
-type SubscriptionKind = "content" | "paid";
+type SubscriptionKind = "news" | "paid";
 
 type Props = {
   cta: string;
@@ -81,7 +81,7 @@ export default function SubscriptionForm({ cta, description, heading, kind, subm
         </button>
       </div>
       <p className={`subscription-status subscription-status-${status}`} role="status">
-        {message || "18歳以上の方に限ります。いつでも解除できます。"}
+        {message || (kind === "news" ? "登録すると、受付のメールが1通届きます。" : "18歳以上の方に限ります。いつでも解除できます。")}
       </p>
     </form>
   );

@@ -154,17 +154,23 @@ export function tocList(ids: string[]): ReactNode {
   );
 }
 
-export function memoBox(source: "top" | "article" | "note" | "guide" = "top") {
+/** 登録の枠。新しい記事か有料を出す時だけメールを送る約束（worker/news-mail.ts）。 */
+export function nextMailBox(source: "top" | "article" | "page" | "guide") {
   return (
-    <div className="memo" id="memo">
-      <h2>昨日の状態を、1分で分けるメモ</h2>
-      <p>6つの止まり方から、昨日の自分に近いものを選ぶだけの1枚です。メールで届きます。費用はかからず、いつでも解除できます。</p>
+    <div className="memo" id="next-mail">
+      <h2>続きは、メールで先に届く</h2>
+      <p>
+        手を離すと、すぐ冷める。締めても、何も来ない。
+        <br />
+        今夜試して止まった所の続きを書いたら、一番先に送ります。
+      </p>
+      <p>届くのは、新しい記事か、有料の読み物を出す時だけ。無料で、いつでも止められます。18歳以上の方向けです。</p>
       <SubscriptionForm
-        cta={source === "top" ? "top-free-memo" : source === "note" ? "note-free-memo" : source === "guide" ? "guide-free-memo" : "article-free-memo"}
-        description="昨日どこで止まったのかを分けるための短いメモです。"
-        heading="昨日の状態を1分で分けるメモ"
-        kind="content"
-        submitLabel="メモを受け取る"
+        cta={`${source}-next-mail`}
+        description="新しい記事か、有料の読み物を出す時だけ届きます。"
+        heading="続きは、メールで先に届く"
+        kind="news"
+        submitLabel="続きを受け取る"
       />
       <p className="fine">
         登録の前に<a href="/privacy">個人情報の扱い</a>をご確認ください。
@@ -175,14 +181,14 @@ export function memoBox(source: "top" | "article" | "note" | "guide" = "top") {
 
 function inlineNodes(text: string, idToUrl: Record<string, string>): ReactNode[] {
   const parts: ReactNode[] = [];
-  const regex = /\[([^\]]+)\]\((F\d+|GUIDE|MEMO)\)/g;
+  const regex = /\[([^\]]+)\]\((F\d+|GUIDE)\)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
   while ((match = regex.exec(text))) {
     if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
     parts.push(
-      <a href={match[2] === "GUIDE" ? "/premium-guide" : match[2] === "MEMO" ? "#memo" : idToUrl[match[2]] || "#"} key={`${match[2]}-${match.index}`}>
+      <a href={match[2] === "GUIDE" ? "/premium-guide" : idToUrl[match[2]] || "#"} key={`${match[2]}-${match.index}`}>
         {match[1]}
       </a>,
     );

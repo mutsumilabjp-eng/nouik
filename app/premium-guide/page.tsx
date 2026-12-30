@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
-import { memoBox } from "../site";
+import { nextMailBox } from "../site";
 
 const description =
   "何も感じない、途中で冷める、怖くなる。自分の止まり方を見分け、条件を一つずつ変えて比べるための考え方と記録用紙をまとめた詳細ガイドの紹介です。";
@@ -136,11 +136,11 @@ export default function PremiumGuidePage() {
           <div className="margin-note">お求めについて</div>
           <div className="body">
             <div className="spec">本編と参考資料{"\u3000"}約39,000文字＋記入用の別紙4点{"\u3000"}／{"\u3000"}18歳以上の方へ{"\u3000"}／{"\u3000"}いまは販売していません</div>
-            <p>特定の体験や結果を約束するものではありません。このガイドは、いま販売していません。出す時は、下のメモに登録した方へメールで先に知らせます。</p>
+            <p>特定の体験や結果を約束するものではありません。このガイドは、いま販売していません。出す時は、下の枠から登録した方へメールで先に知らせます。</p>
           </div>
         </div>
 
-        {memoBox("guide")}
+        {nextMailBox("guide")}
       </main>
     </>
   );

@@ -1,7 +1,8 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
-import { enrollStepMail, handleRunNow, handleUnsubscribe, runDueStepMails } from "./step-mail";
+import { enrollNews, retryWelcomes } from "./news-mail";
+import { handleRunNow, handleUnsubscribe, runDueStepMails } from "./step-mail";
 
 interface Env {
   ASSETS: Fetcher;
@@ -38,11 +39,11 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
-type SubscriptionKind = "content" | "paid";
+type SubscriptionKind = "news" | "paid";
 
 const fromEmailFallback = "notify@nouiki-lab.com";
 const subscriptionLabels: Record<SubscriptionKind, string> = {
-  content: "昨日の状態を1分で分けるメモ",
+  news: "続きは、メールで先に届く",
   paid: "詳細ガイドの更新通知",
 };
 
@@ -366,7 +367,8 @@ async function handleSubscribe(request: Request, env: Env) {
   }
 
   const email = String(payload.email || "").trim().toLowerCase();
-  const kind = String(payload.kind || "") as SubscriptionKind;
+  // "content" は前の版の画面を開いたままの人から届く。8通には入れず、新しい名簿で受ける。
+  const kind = (payload.kind === "content" ? "news" : String(payload.kind || "")) as SubscriptionKind;
   const source = String(payload.source || "unknown").slice(0, 80);
   const page = String(payload.page || "/").slice(0, 160);
   const trap = String(payload.company || "");
@@ -375,7 +377,7 @@ async function handleSubscribe(request: Request, env: Env) {
     return jsonResponse({ message: "登録を受け付けました。" });
   }
 
-  if (!isEmail(email) || !(kind in subscriptionLabels)) {
+  if (!isEmail(email) || !Object.hasOwn(subscriptionLabels, kind)) {
     return jsonResponse({ message: "メールアドレスを確認してください。" }, 400);
   }
 
@@ -388,12 +390,12 @@ async function handleSubscribe(request: Request, env: Env) {
       await saveSubscription(env.DB, { email, kind, source, page, submittedAt });
       storageStatus = "D1保存済み";
       storageSaved = true;
-      if (kind === "content") {
+      if (kind === "news") {
         try {
-          const enrolled = await enrollStepMail(env, email, await sha256(email));
-          storageStatus += ` / ステップメール: ${JSON.stringify(enrolled)}`;
+          const enrolled = await enrollNews(env, email, await sha256(email));
+          storageStatus += ` / 受付メール: ${JSON.stringify(enrolled)}`;
         } catch (error) {
-          storageStatus += ` / ステップメール登録失敗: ${error instanceof Error ? error.message : "unknown error"}`;
+          storageStatus += ` / 受付メールの登録失敗: ${error instanceof Error ? error.message : "unknown error"}`;
         }
       }
     } catch (error) {
@@ -551,11 +553,16 @@ const worker = {
     return handler.fetch(request, env, ctx);
   },
 
-  // 毎時0分。送る時刻（日本時間20時）が来た人にステップメールを送る。
+  // 毎時0分。送る時刻（日本時間20時）が来た人にステップメールを送り、届いていない受付メールを送り直す。
   async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(
       runDueStepMails(env).then((sent) => {
         if (sent.length) console.log("step-mail", JSON.stringify(sent));
+      }),
+    );
+    ctx.waitUntil(
+      retryWelcomes(env).then((sent) => {
+        if (sent.length) console.log("news-welcome", JSON.stringify(sent));
       }),
     );
   },

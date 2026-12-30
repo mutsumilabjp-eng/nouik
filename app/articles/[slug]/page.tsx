@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleUrl, getArticleBySlug, getArticles, heroPhotoFor, markdownToNodes, tocList } from "../../site";
+import { articleUrl, getArticleBySlug, getArticles, heroPhotoFor, markdownToNodes, nextMailBox, tocList } from "../../site";
 
 type Params = {
   params: Promise<{ slug: string }>;
@@ -130,6 +130,9 @@ export default async function ArticlePage({ params }: Params) {
           </aside>
         )}
       </article>
+
+      {/* F09（やめどき）は体調が悪い時に読む記事なので、続きをすすめない */}
+      {article.f_id === "F09" ? null : <section className="after-article">{nextMailBox("article")}</section>}
 
       {related.length ? (
         <section className="after-article">

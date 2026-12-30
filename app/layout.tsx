@@ -56,6 +56,7 @@ export default function RootLayout({
               <a href="/about">このノートについて</a>
               <a href="/#types">6つの止まり方</a>
               <a href="/articles/f-09-safety">やめどき</a>
+              <a href="/memo" data-cta="nav-next-mail">続きを受け取る</a>
             </nav>
           </header>
           {children}

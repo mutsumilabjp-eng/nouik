@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
-import { tocList, typeOrder } from "./site";
+import { nextMailBox, tocList, typeOrder } from "./site";
 
 export default function Home() {
   return (
@@ -69,6 +69,11 @@ export default function Home() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="block-row">
+          <div className="margin-note">続きの知らせ</div>
+          <div className="body">{nextMailBox("top")}</div>
         </div>
 
         <div className="block-row" id="safety">
