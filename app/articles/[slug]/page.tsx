@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { articleUrl, getArticleBySlug, getArticles, heroPhotoFor, markdownToNodes, memoBox, tocList } from "../../site";
+import { articleUrl, getArticleBySlug, getArticles, heroPhotoFor, markdownToNodes, tocList } from "../../site";
 
 type Params = {
   params: Promise<{ slug: string }>;
@@ -130,9 +130,6 @@ export default async function ArticlePage({ params }: Params) {
           </aside>
         )}
       </article>
-
-      {/* F20はメモの中身（6つの止まり方）と話が合わないので、メモを作り直すまで枠を出さない */}
-      {["F15", "F20"].includes(article.f_id) ? null : <section className="after-article">{memoBox("article")}</section>}
 
       {related.length ? (
         <section className="after-article">

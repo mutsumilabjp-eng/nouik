@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-html-link-for-pages, @next/next/no-img-element */
-import { memoBox, tocList, typeOrder } from "./site";
+import { tocList, typeOrder } from "./site";
 
 export default function Home() {
   return (
@@ -69,11 +69,6 @@ export default function Home() {
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="block-row">
-          <div className="margin-note">メモ</div>
-          <div className="body">{memoBox("top")}</div>
         </div>
 
         <div className="block-row" id="safety">
