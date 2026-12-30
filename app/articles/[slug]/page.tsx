@@ -132,7 +132,7 @@ export default async function ArticlePage({ params }: Params) {
       </article>
 
       {/* F20はメモの中身（6つの止まり方）と話が合わないので、メモを作り直すまで枠を出さない */}
-      {article.f_id === "F20" ? null : <section className="after-article">{memoBox("article")}</section>}
+      {["F15", "F20"].includes(article.f_id) ? null : <section className="after-article">{memoBox("article")}</section>}
 
       {related.length ? (
         <section className="after-article">
