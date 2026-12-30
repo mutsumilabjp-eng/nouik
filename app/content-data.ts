@@ -71,4 +71,8 @@ export const rawArticles = [
     "F19_energy-orgasm.md",
     "---\nf_id: \"F19\"\ntitle: \"脳イキとエナジーオーガズムの違いは、届く音か自分の呼吸か\"\nmeta_description: \"脳イキとエナジーオーガズムの違い\"\ntarget_keyword: \"エナジーオーガズム\"\ncategory: \"1. 脳イキとは\"\ntier: \"記事\"\ninternal_links: [\"F01\", \"F14\", \"F16\", \"F08\", \"F06\", \"F09\", \"F10\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-28\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
   ],
+  [
+    "F20_voice.md",
+    "---\nf_id: \"F20\"\ntitle: \"脳イキ音声の「イケ」で冷めたのは、その男の声が好みじゃないから\"\nmeta_description: \"脳イキ音声の声の選び方\"\ntarget_keyword: \"脳イキ 音声\"\ncategory: \"3. うまくいかない時\"\ntier: \"記事\"\ninternal_links: [\"F08\", \"F17\", \"F15\"]\nversion: \"1.0.0\"\nlast_updated: \"2026-12-30\"\n---\n\n（本文は rewrites-2026-12.ts）\n",
+  ],
 ] as const;

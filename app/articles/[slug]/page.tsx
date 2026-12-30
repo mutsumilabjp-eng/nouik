@@ -121,13 +121,14 @@ export default async function ArticlePage({ params }: Params) {
         </figure>
         {markdownToNodes(body, idToUrl, Number(article.f_id.slice(1)))}
 
-        <aside className="article-note">
-          <strong>読んでいて怖くなった時は、そこで止めてください。</strong>
-          <p>
-            頭痛、動悸、強い不安、眠れない状態が続く時は、続けるより休むことを優先してください。
-            <a href="/articles/f-09-safety">止める目安と、相談先</a>
-          </p>
-        </aside>
+        {article.f_id === "F09" ? null : (
+          <aside className="article-note">
+            <p>
+              途中で頭が痛くなったり、動悸がしたりした日は、そこでやめる。
+              <a href="/articles/f-09-safety">頭痛や動悸が出た時の目安</a>
+            </p>
+          </aside>
+        )}
       </article>
 
       <section className="after-article">{memoBox("article")}</section>
