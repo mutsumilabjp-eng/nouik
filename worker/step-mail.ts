@@ -100,12 +100,17 @@ export async function sendMail(
   env: StepMailEnv,
   to: string,
   { subject, html, text, unsub }: { subject: string; html: string; text: string; unsub: string },
+  idempotencyKey?: string,
 ) {
   if (!env.RESEND_API_KEY) throw new Error("RESEND_API_KEY 未設定");
   const from = env.SUBSCRIBE_FROM_EMAIL || fromFallback;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
+    },
     body: JSON.stringify({
       from: `脳イキ研究ノート <${from}>`,
       to: [to],

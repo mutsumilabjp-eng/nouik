@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { runNewsIssues } from "./news-issue";
 import { enrollNews, retryWelcomes } from "./news-mail";
 import { handleRunNow, handleUnsubscribe, runDueStepMails } from "./step-mail";
 
@@ -553,17 +554,20 @@ const worker = {
     return handler.fetch(request, env, ctx);
   },
 
-  // 毎時0分。送る時刻（日本時間20時）が来た人にステップメールを送り、届いていない受付メールを送り直す。
+  // 毎時0分。送る時刻（日本時間20時）が来た人にステップメールを送り、届いていない受付メールを送り直し、OK済みのお知らせを送る。
   async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext) {
+    // Resend の秒あたりの制限に当たらないよう、順番に動かす。1つ失敗しても次は動かす。
     ctx.waitUntil(
-      runDueStepMails(env).then((sent) => {
-        if (sent.length) console.log("step-mail", JSON.stringify(sent));
-      }),
-    );
-    ctx.waitUntil(
-      retryWelcomes(env).then((sent) => {
-        if (sent.length) console.log("news-welcome", JSON.stringify(sent));
-      }),
+      (async () => {
+        for (const [name, job] of [["step-mail", runDueStepMails], ["news-welcome", retryWelcomes], ["news-issue", runNewsIssues]] as const) {
+          try {
+            const sent = await job(env);
+            if (sent.length) console.log(name, JSON.stringify(sent));
+          } catch (error) {
+            console.error(name, error instanceof Error ? error.message : "unknown error");
+          }
+        }
+      })(),
     );
   },
 };

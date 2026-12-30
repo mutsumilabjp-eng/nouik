@@ -4,7 +4,7 @@
  * - 受付のメールが送れなかった分は、毎時の Cron で5回まで送り直す。
  * - 新しい記事・有料を出した時のお知らせの宛先は newsRecipientsSql（8通を終えた前からの登録者も含む）。
  */
-import { ensureStepMailTable, randomToken, sendMail, SITE, unsubscribeUrl, type StepMailEnv } from "./step-mail";
+import { randomToken, sendMail, SITE, unsubscribeUrl, type StepMailEnv } from "./step-mail";
 
 const MAX_TRIES = 5;
 
@@ -21,10 +21,10 @@ const tableSql = `CREATE TABLE IF NOT EXISTS news_subscribers (
 )`;
 
 /** お知らせの宛先。8通の途中の人には送らない。同じ人は1通だけ。止めた人は入らない。 */
-export const newsRecipientsSql = `SELECT email_hash, email, token FROM news_subscribers
+export const newsRecipientsSql = `SELECT email_hash, email, token, created_at FROM news_subscribers
   WHERE status='active' AND email_hash NOT IN (SELECT email_hash FROM step_mail_queue WHERE status='active')
 UNION ALL
-SELECT email_hash, email, token FROM step_mail_queue
+SELECT email_hash, email, token, created_at FROM step_mail_queue
   WHERE status='done' AND email_hash NOT IN (SELECT email_hash FROM news_subscribers)`;
 
 interface NewsRow {
@@ -128,7 +128,6 @@ export async function retryWelcomes(env: StepMailEnv, now = new Date()) {
   if (!env.DB) return [];
   const db = env.DB;
   await ensureNewsTable(db);
-  await ensureStepMailTable(db);
   const { results } = await db
     .prepare(
       `SELECT email_hash, email, token, status FROM news_subscribers
